@@ -7,9 +7,10 @@ import type { Trip } from "@/types";
 
 // Debounce map to prevent overlapping pushes per trip
 const pushTimers = new Map<string, ReturnType<typeof setTimeout>>();
+// Track in-flight pushes to prevent overlapping requests
+const pushInFlight = new Set<string>();
 
 async function backgroundPush(tripId: string, userId: string): Promise<void> {
-  // Debounce: wait 1s after last mutation before pushing
   const existing = pushTimers.get(tripId);
   if (existing) clearTimeout(existing);
 
@@ -18,7 +19,9 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
     setTimeout(async () => {
       pushTimers.delete(tripId);
       if (typeof navigator === "undefined" || !navigator.onLine) return;
+      if (pushInFlight.has(tripId)) return;
 
+      pushInFlight.add(tripId);
       try {
         const supabase = createClient();
         const trip = (await localRepository.getById(tripId)) as Trip | undefined;
@@ -27,7 +30,7 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
           return;
         }
 
-        // Upsert trip row
+        // Step 1: Upsert trip row
         const { error: tripError } = await supabase.from("trips").upsert(
           {
             ...tripToDb(trip, userId),
@@ -35,24 +38,32 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
           },
           { onConflict: "id" }
         );
-        if (tripError) return; // Don't proceed if trip upsert failed
+        if (tripError) {
+          console.error("[Sync:bg] Trip upsert failed:", tripError.message);
+          return;
+        }
 
-        // Delete existing groups (CASCADE deletes items)
-        const { error: deleteError } = await supabase
-          .from("expense_groups")
-          .delete()
-          .eq("trip_id", tripId);
-        if (deleteError) return;
+        // Step 2: Upsert all groups and items FIRST (so remote is never empty)
+        const currentGroupIds: string[] = [];
+        const currentItemIds: string[] = [];
+        let upsertFailed = false;
 
-        // Re-insert groups and items — abort on any failure
-        let insertFailed = false;
         for (let gi = 0; gi < trip.subTopics.length; gi++) {
           const group = trip.subTopics[gi];
+          currentGroupIds.push(group.id);
 
           const { error: groupError } = await supabase
             .from("expense_groups")
-            .insert(expenseGroupToDb(group, tripId, gi));
-          if (groupError) { insertFailed = true; break; }
+            .upsert(expenseGroupToDb(group, tripId, gi), { onConflict: "id" });
+          if (groupError) {
+            console.error("[Sync:bg] Group upsert failed:", groupError.message);
+            upsertFailed = true;
+            break;
+          }
+
+          for (let ii = 0; ii < group.items.length; ii++) {
+            currentItemIds.push(group.items[ii].id);
+          }
 
           if (group.items.length > 0) {
             const itemRows = group.items.map((item, ii) =>
@@ -60,17 +71,43 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
             );
             const { error: itemsError } = await supabase
               .from("items")
-              .insert(itemRows);
-            if (itemsError) { insertFailed = true; break; }
+              .upsert(itemRows, { onConflict: "id" });
+            if (itemsError) {
+              console.error("[Sync:bg] Items upsert failed:", itemsError.message);
+              upsertFailed = true;
+              break;
+            }
           }
         }
 
-        // Only mark synced if everything succeeded
-        if (!insertFailed) {
-          await localRepository.markSynced(tripId);
+        if (upsertFailed) return;
+
+        // Step 3: NOW prune orphaned items and groups that no longer exist locally
+        if (currentItemIds.length > 0) {
+          await supabase
+            .from("items")
+            .delete()
+            .eq("trip_id", tripId)
+            .not("id", "in", `(${currentItemIds.join(",")})`);
+        } else {
+          await supabase.from("items").delete().eq("trip_id", tripId);
         }
-      } catch {
-        // Will retry on next mutation or full sync
+
+        if (currentGroupIds.length > 0) {
+          await supabase
+            .from("expense_groups")
+            .delete()
+            .eq("trip_id", tripId)
+            .not("id", "in", `(${currentGroupIds.join(",")})`);
+        } else {
+          await supabase.from("expense_groups").delete().eq("trip_id", tripId);
+        }
+
+        await localRepository.markSynced(tripId);
+      } catch (err) {
+        console.error("[Sync:bg] Push failed for trip:", tripId, err);
+      } finally {
+        pushInFlight.delete(tripId);
       }
     }, 1000)
   );

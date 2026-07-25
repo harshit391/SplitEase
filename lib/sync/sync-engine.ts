@@ -25,28 +25,25 @@ async function pushTripToRemote(
     return false;
   }
 
-  // Step 2: Delete existing groups (CASCADE deletes items)
-  const { error: deleteError } = await supabase
-    .from("expense_groups")
-    .delete()
-    .eq("trip_id", trip.id);
+  // Step 2: Upsert all groups and items FIRST (remote is never empty)
+  const currentGroupIds: string[] = [];
+  const currentItemIds: string[] = [];
 
-  if (deleteError) {
-    console.error("[Sync] Failed to delete groups:", deleteError.message);
-    return false;
-  }
-
-  // Step 3: Re-insert all groups and items, abort on any failure
   for (let gi = 0; gi < trip.subTopics.length; gi++) {
     const group = trip.subTopics[gi];
+    currentGroupIds.push(group.id);
 
     const { error: groupError } = await supabase
       .from("expense_groups")
-      .insert(expenseGroupToDb(group, trip.id, gi));
+      .upsert(expenseGroupToDb(group, trip.id, gi), { onConflict: "id" });
 
     if (groupError) {
-      console.error("[Sync] Failed to insert group:", groupError.message);
+      console.error("[Sync] Failed to upsert group:", groupError.message);
       return false;
+    }
+
+    for (let ii = 0; ii < group.items.length; ii++) {
+      currentItemIds.push(group.items[ii].id);
     }
 
     if (group.items.length > 0) {
@@ -56,13 +53,40 @@ async function pushTripToRemote(
 
       const { error: itemsError } = await supabase
         .from("items")
-        .insert(itemRows);
+        .upsert(itemRows, { onConflict: "id" });
 
       if (itemsError) {
-        console.error("[Sync] Failed to insert items:", itemsError.message);
+        console.error("[Sync] Failed to upsert items:", itemsError.message);
         return false;
       }
     }
+  }
+
+  // Step 3: Prune orphaned items and groups no longer in local
+  if (currentItemIds.length > 0) {
+    const { error: pruneItemsErr } = await supabase
+      .from("items")
+      .delete()
+      .eq("trip_id", trip.id)
+      .not("id", "in", `(${currentItemIds.join(",")})`);
+    if (pruneItemsErr) {
+      console.error("[Sync] Failed to prune items:", pruneItemsErr.message);
+    }
+  } else {
+    await supabase.from("items").delete().eq("trip_id", trip.id);
+  }
+
+  if (currentGroupIds.length > 0) {
+    const { error: pruneGroupsErr } = await supabase
+      .from("expense_groups")
+      .delete()
+      .eq("trip_id", trip.id)
+      .not("id", "in", `(${currentGroupIds.join(",")})`);
+    if (pruneGroupsErr) {
+      console.error("[Sync] Failed to prune groups:", pruneGroupsErr.message);
+    }
+  } else {
+    await supabase.from("expense_groups").delete().eq("trip_id", trip.id);
   }
 
   return true;
@@ -143,6 +167,15 @@ export async function pullRemoteChanges(
 
     if (!localTrip) {
       // New from remote — import locally
+      // Guard: if trip has groups but zero items, it might be mid-push (partial data)
+      const remoteGroups = remoteTrip.subTopics.length;
+      const remoteItems = countTripItems(remoteTrip);
+      if (remoteGroups > 0 && remoteItems === 0) {
+        console.warn(
+          `[Sync] Skipping import of "${remoteTrip.name}" — has ${remoteGroups} groups but 0 items (likely mid-push)`
+        );
+        continue;
+      }
       await localRepository.replaceTrip(remoteTrip);
       continue;
     }
