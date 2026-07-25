@@ -159,7 +159,8 @@ export function parseItemLines(
 
 export function parseExpenseTemplate(
   text: string,
-  friends: string[]
+  friends: string[],
+  tripDefaultPayer?: string
 ): ParseResult {
   const rawLines = text.split("\n");
   const lines: { text: string; originalIndex: number }[] = [];
@@ -183,7 +184,7 @@ export function parseExpenseTemplate(
     };
   }
 
-  // Check for optional default payer on line 2
+  // Check for optional default payer on line 2, or use trip-level default
   let defaultPayer: string | undefined;
   let itemStartIndex = 1;
 
@@ -202,6 +203,8 @@ export function parseExpenseTemplate(
     }
     defaultPayer = resolved;
     itemStartIndex = 2;
+  } else if (tripDefaultPayer && friends.includes(tripDefaultPayer)) {
+    defaultPayer = tripDefaultPayer;
   }
 
   // Parse tax/discount lines from the end

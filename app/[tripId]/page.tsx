@@ -707,6 +707,7 @@ export default function TripPage() {
         onOpenChange={setAddExpenseGroupDialogOpen}
         onSubmit={handleAddExpenseGroup}
         friends={trip.friends}
+        defaultPayer={trip.defaultPayer}
         onQuickSubmit={handleQuickAddExpenseGroup}
       />
 
@@ -719,6 +720,7 @@ export default function TripPage() {
           }}
           expenseGroup={editingExpenseGroup}
           friends={trip.friends}
+          defaultPayer={trip.defaultPayer}
           onSubmit={handleEditExpenseGroup}
           onQuickEditSubmit={handleQuickEditExpenseGroup}
         />

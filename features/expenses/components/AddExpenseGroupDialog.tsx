@@ -28,6 +28,7 @@ interface AddExpenseGroupDialogProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: CreateExpenseGroupFormData) => void;
   friends?: string[];
+  defaultPayer?: string | null;
   onQuickSubmit?: (data: ParsedTemplate, templateText: string) => void;
 }
 
@@ -43,6 +44,7 @@ export function AddExpenseGroupDialog({
   onOpenChange,
   onSubmit,
   friends = [],
+  defaultPayer,
   onQuickSubmit,
 }: AddExpenseGroupDialogProps) {
   const [activeTab, setActiveTab] = useState<"manual" | "quick">("quick");
@@ -77,8 +79,8 @@ export function AddExpenseGroupDialog({
 
   const parseResult = useMemo(() => {
     if (!templateText.trim()) return null;
-    return parseExpenseTemplate(templateText, friends);
-  }, [templateText, friends]);
+    return parseExpenseTemplate(templateText, friends, defaultPayer || undefined);
+  }, [templateText, friends, defaultPayer]);
 
   const handleFormSubmit = (data: CreateExpenseGroupFormData) => {
     setSubmitting(true);
@@ -109,7 +111,7 @@ export function AddExpenseGroupDialog({
       return;
     }
 
-    const result = parseExpenseTemplate(templateText, friends);
+    const result = parseExpenseTemplate(templateText, friends, defaultPayer || undefined);
     if (!result.success) {
       setQuickSubmitErrors(result.errors);
       return;

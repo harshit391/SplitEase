@@ -39,6 +39,7 @@ interface EditExpenseGroupDialogProps {
   onOpenChange: (open: boolean) => void;
   expenseGroup: ExpenseGroup;
   friends?: string[];
+  defaultPayer?: string | null;
   onSubmit: (data: ExpenseGroupUpdate) => void;
   onQuickEditSubmit?: (data: ParsedTemplate, templateText: string) => void;
 }
@@ -48,6 +49,7 @@ export function EditExpenseGroupDialog({
   onOpenChange,
   expenseGroup,
   friends = [],
+  defaultPayer,
   onSubmit,
   onQuickEditSubmit,
 }: EditExpenseGroupDialogProps) {
@@ -154,15 +156,15 @@ export function EditExpenseGroupDialog({
 
   const parseResult = useMemo(() => {
     if (!templateText.trim()) return null;
-    return parseExpenseTemplate(templateText, friends);
-  }, [templateText, friends]);
+    return parseExpenseTemplate(templateText, friends, defaultPayer || undefined);
+  }, [templateText, friends, defaultPayer]);
 
   const handleQuickSubmit = () => {
     if (!templateText.trim()) {
       setQuickSubmitErrors([{ line: 1, message: "Template is empty" }]);
       return;
     }
-    const result = parseExpenseTemplate(templateText, friends);
+    const result = parseExpenseTemplate(templateText, friends, defaultPayer || undefined);
     if (!result.success) {
       setQuickSubmitErrors(result.errors);
       return;

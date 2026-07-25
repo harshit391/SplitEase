@@ -83,8 +83,8 @@ export function AddItemDialog({
 
   const parseResult = useMemo(() => {
     if (!templateText.trim()) return null;
-    return parseItemLines(templateText, friends);
-  }, [templateText, friends]);
+    return parseItemLines(templateText, friends, resolvedDefaultPayer || undefined);
+  }, [templateText, friends, resolvedDefaultPayer]);
 
   const toggleSplit = (friend: string) => {
     if (splitAmong.includes(friend)) {
@@ -153,7 +153,7 @@ export function AddItemDialog({
       return;
     }
 
-    const result = parseItemLines(templateText, friends);
+    const result = parseItemLines(templateText, friends, resolvedDefaultPayer || undefined);
     if (!result.success) {
       setQuickSubmitErrors(result.errors);
       return;
