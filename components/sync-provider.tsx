@@ -78,6 +78,32 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("online", handleOnline);
   }, [user, triggerSync]);
 
+  // Listen for background push events from unified repository
+  useEffect(() => {
+    const handleBgSync = (e: Event) => {
+      const { type, detail } = (e as CustomEvent).detail;
+      if (type === "start") {
+        setSyncState((s) => ({ ...s, status: "syncing", error: null }));
+      } else if (type === "done") {
+        setSyncState({
+          status: "idle",
+          lastSyncedAt: new Date().toISOString(),
+          pendingChanges: 0,
+          error: null,
+        });
+        queryClient.invalidateQueries({ queryKey: ["trips"] });
+      } else if (type === "error") {
+        setSyncState((s) => ({
+          ...s,
+          status: "error",
+          error: detail || "Background sync failed",
+        }));
+      }
+    };
+    window.addEventListener("bg-sync", handleBgSync);
+    return () => window.removeEventListener("bg-sync", handleBgSync);
+  }, [queryClient]);
+
   // Detect offline
   useEffect(() => {
     const handleOffline = () => {

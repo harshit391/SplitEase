@@ -10,6 +10,11 @@ const pushTimers = new Map<string, ReturnType<typeof setTimeout>>();
 // Track in-flight pushes to prevent overlapping requests
 const pushInFlight = new Set<string>();
 
+function emitSyncEvent(type: "start" | "done" | "error", detail?: string) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("bg-sync", { detail: { type, detail } }));
+}
+
 async function backgroundPush(tripId: string, userId: string): Promise<void> {
   const existing = pushTimers.get(tripId);
   if (existing) clearTimeout(existing);
@@ -22,6 +27,7 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
       if (pushInFlight.has(tripId)) return;
 
       pushInFlight.add(tripId);
+      emitSyncEvent("start");
       try {
         const supabase = createClient();
         const trip = (await localRepository.getById(tripId)) as Trip | undefined;
@@ -40,6 +46,7 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
         );
         if (tripError) {
           console.error("[Sync:bg] Trip upsert failed:", tripError.message);
+          emitSyncEvent("error", tripError.message);
           return;
         }
 
@@ -80,7 +87,10 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
           }
         }
 
-        if (upsertFailed) return;
+        if (upsertFailed) {
+          emitSyncEvent("error", "Failed to upsert groups/items");
+          return;
+        }
 
         // Step 3: NOW prune orphaned items and groups that no longer exist locally
         if (currentItemIds.length > 0) {
@@ -104,8 +114,10 @@ async function backgroundPush(tripId: string, userId: string): Promise<void> {
         }
 
         await localRepository.markSynced(tripId);
+        emitSyncEvent("done");
       } catch (err) {
         console.error("[Sync:bg] Push failed for trip:", tripId, err);
+        emitSyncEvent("error", String(err));
       } finally {
         pushInFlight.delete(tripId);
       }
