@@ -424,8 +424,8 @@ export default function TripPage() {
       <OfflineBanner />
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity shrink-0">
             <Image
               src="/logo.png"
               alt="Split Solve"
@@ -436,14 +436,14 @@ export default function TripPage() {
             <span className="font-extrabold text-foreground hidden sm:inline tracking-tight">Split Solve</span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/80 dark:bg-white/[0.06] ring-1 ring-border">
-              <MapPin className="w-4 h-4 text-primary" />
-              <span className="font-semibold text-foreground text-sm max-w-[150px] truncate">{trip.name}</span>
+          <div className="flex items-center min-w-0">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/80 dark:bg-white/[0.06] ring-1 ring-border min-w-0">
+              <MapPin className="w-4 h-4 text-primary shrink-0" />
+              <span className="font-semibold text-foreground text-sm truncate">{trip.name}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto shrink-0">
             <Button
               variant="outline"
               size="sm"
