@@ -64,8 +64,24 @@ export function parseItemLines(
 
   const errors: ParseError[] = [];
   const items: ItemCreate[] = [];
+  let resolvedDefaultPayer = defaultPayer;
 
   for (const line of lines) {
+    const defaultPayerMatch = DEFAULT_PAYER_REGEX.exec(line.text);
+    if (defaultPayerMatch) {
+      const payerName = defaultPayerMatch[1].trim();
+      const resolved = findFriend(payerName, friends);
+      if (!resolved) {
+        errors.push({
+          line: line.originalIndex,
+          message: `Default payer "${payerName}" is not a friend in this trip`,
+        });
+      } else {
+        resolvedDefaultPayer = resolved;
+      }
+      continue;
+    }
+
     const match = ITEM_REGEX.exec(line.text);
     const matchNoPayer = !match ? ITEM_NO_PAYER_REGEX.exec(line.text) : null;
 
@@ -91,14 +107,14 @@ export function parseItemLines(
       amount = parseFloat(matchNoPayer![1]);
       splitRaw = matchNoPayer![2].trim();
       itemName = matchNoPayer![3].trim();
-      if (!defaultPayer) {
+      if (!resolvedDefaultPayer) {
         errors.push({
           line: line.originalIndex,
-          message: `No "paid by" specified and no default payer set. Add "paid by <name>" after the title.`,
+          message: `No "paid by" specified and no default payer set. Add a "paid by <name>" line before items.`,
         });
         continue;
       }
-      payerRaw = defaultPayer;
+      payerRaw = resolvedDefaultPayer;
     }
 
     if (amount <= 0) {

@@ -28,9 +28,10 @@ interface AddItemDialogProps {
   onQuickSubmit?: (items: ItemCreate[]) => void;
 }
 
-const ITEM_PLACEHOLDER = `500 for all paid by Rahul on Burgers.
+const ITEM_PLACEHOLDER = `paid by Rahul
+500 for all on Burgers.
 200 for Amit, Priya paid by Amit on Fries.
-150 for Rahul paid by Priya on Drinks.`;
+150 for Rahul on Drinks.`;
 
 export function AddItemDialog({
   open,
@@ -501,7 +502,7 @@ export function AddItemDialog({
                 className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground transition-all duration-200 outline-none placeholder:text-muted-foreground hover:border-white/20 hover:bg-white/[0.07] focus:border-primary/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-primary/20 resize-none font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                Format: amount for friends paid by payer on itemName
+                Optional: paid by &lt;default payer&gt;. Items: amount for friends on itemName
               </p>
             </div>
 
