@@ -424,7 +424,7 @@ export default function TripPage() {
       <OfflineBanner />
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-2 sm:gap-3">
           <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity shrink-0">
             <Image
               src="/logo.png"
@@ -443,7 +443,7 @@ export default function TripPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 ml-auto shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
             <Button
               variant="outline"
               size="sm"
@@ -467,7 +467,7 @@ export default function TripPage() {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full"
+              className="rounded-full hidden sm:flex"
               onClick={() => {
                 if (!copyListPerson && trip.friends.length > 0) setCopyListPerson(trip.friends[0]);
                 setCopyListDialogOpen(true);

@@ -127,7 +127,7 @@ export default function HomePage() {
 
       {/* Header / Navigation */}
       <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Image
               src="/logo.png"
@@ -136,7 +136,7 @@ export default function HomePage() {
               height={36}
               className="w-9 h-9 rounded-xl"
             />
-            <span className="font-extrabold text-foreground text-lg tracking-tight">Split Solve</span>
+            <span className="font-extrabold text-foreground text-lg tracking-tight hidden sm:inline">Split Solve</span>
           </div>
           <div className="flex items-center gap-2">
             <SyncStatusBadge />

@@ -54,8 +54,8 @@ export function SettlementsList({
   return (
     <div className="flex flex-col gap-6 h-full">
       {/* Section 1: Net Balance Table */}
-      <div className="rounded-[28px] bg-card [border:1.5px_solid_#c4c4c8] dark:[border:1.5px_solid_rgba(255,255,255,0.1)] p-6 flex-1 flex flex-col">
-        <h2 className="text-lg font-extrabold text-foreground mb-6 flex items-center gap-3 tracking-tight">
+      <div className="rounded-[28px] bg-card [border:1.5px_solid_#c4c4c8] dark:[border:1.5px_solid_rgba(255,255,255,0.1)] p-4 sm:p-6 flex-1 flex flex-col">
+        <h2 className="text-lg font-extrabold text-foreground mb-4 sm:mb-6 flex items-center gap-3 tracking-tight">
           <div className="w-10 h-10 rounded-xl bg-orange-50 dark:bg-[#FF9500]/15 ring-1 ring-orange-200 dark:ring-[#FF9500]/30 flex items-center justify-center">
             <Info className="w-5 h-5 text-orange-600 dark:text-[#FF9F0A]" />
           </div>
@@ -66,16 +66,16 @@ export function SettlementsList({
           <table className="w-full">
             <thead>
               <tr className="border-b border-border bg-secondary/50 dark:bg-white/[0.02]">
-                <th className="text-left py-3 px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="text-left py-3 px-2 sm:px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">
                   Person
                 </th>
-                <th className="text-right py-3 px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="text-right py-3 px-2 sm:px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">
                   Paid
                 </th>
-                <th className="text-right py-3 px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="text-right py-3 px-2 sm:px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">
                   Should Pay
                 </th>
-                <th className="text-right py-3 px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="text-right py-3 px-2 sm:px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">
                   Net
                 </th>
               </tr>
@@ -91,10 +91,10 @@ export function SettlementsList({
                     key={person}
                     className="border-b border-border last:border-0 hover:bg-secondary/50 dark:hover:bg-white/[0.02] transition-colors"
                   >
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
+                    <td className="py-3 px-2 sm:px-4">
+                      <div className="flex items-center gap-2 sm:gap-3">
                         <span
-                          className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold shrink-0 ${
                             isDebtor
                               ? "bg-red-500/10 text-red-400 border border-red-500/30"
                               : isCreditor
@@ -104,18 +104,18 @@ export function SettlementsList({
                         >
                           {person.charAt(0).toUpperCase()}
                         </span>
-                        <span className="font-medium text-foreground">
+                        <span className="font-medium text-foreground text-sm sm:text-base">
                           {person}
                         </span>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-foreground">
+                    <td className="py-3 px-2 sm:px-4 text-right font-mono text-foreground text-sm sm:text-base">
                       {formatCurrency(balance?.paid || 0)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-foreground">
+                    <td className="py-3 px-2 sm:px-4 text-right font-mono text-foreground text-sm sm:text-base">
                       {formatCurrency(balance?.owes || 0)}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-2 sm:px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         {isDebtor && (
                           <TrendingDown className="w-4 h-4 text-red-400" />
@@ -154,8 +154,8 @@ export function SettlementsList({
 
       {/* Section 2: Final Settlements */}
       {hasTransactions && (
-        <div className="rounded-[28px] bg-card [border:1.5px_solid_#c4c4c8] dark:[border:1.5px_solid_rgba(255,255,255,0.1)] p-6 flex-1 flex flex-col">
-          <div className="flex items-center justify-between mb-6">
+        <div className="rounded-[28px] bg-card [border:1.5px_solid_#c4c4c8] dark:[border:1.5px_solid_rgba(255,255,255,0.1)] p-4 sm:p-6 flex-1 flex flex-col">
+          <div className="flex items-center justify-between mb-4 sm:mb-6">
             <h2 className="text-lg font-extrabold text-foreground flex items-center gap-3 tracking-tight">
               <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-[#BF5AF2]/15 ring-1 ring-purple-200 dark:ring-[#BF5AF2]/30 flex items-center justify-center">
                 <Wallet className="w-5 h-5 text-purple-600 dark:text-[#BF5AF2]" />
@@ -170,12 +170,12 @@ export function SettlementsList({
               {copied ? (
                 <>
                   <Check className="w-4 h-4 text-primary" />
-                  Copied!
+                  <span className="hidden sm:inline">Copied!</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-4 h-4" />
-                  Copy for WhatsApp
+                  <span className="hidden sm:inline">Copy for WhatsApp</span>
                 </>
               )}
             </Button>
@@ -185,7 +185,7 @@ export function SettlementsList({
             {settlements.map((s, i) => (
               <div
                 key={i}
-                className="flex items-center gap-2 sm:gap-4 rounded-2xl bg-secondary/50 dark:bg-white/[0.02] ring-1 ring-border p-3 sm:p-4 hover:ring-primary/30 transition-colors"
+                className="flex items-center gap-1.5 sm:gap-4 rounded-2xl bg-secondary/50 dark:bg-white/[0.02] ring-1 ring-border p-2.5 sm:p-4 hover:ring-primary/30 transition-colors"
               >
                 <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                   <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-red-500/10 flex items-center justify-center text-xs sm:text-sm font-semibold text-red-400 border border-red-500/30 shrink-0">
@@ -195,7 +195,7 @@ export function SettlementsList({
                 </div>
 
                 <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground hidden sm:block" />
                   <div className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-primary">
                     <span className="text-white font-bold text-xs sm:text-base">
                       {formatCurrency(s.amount)}
