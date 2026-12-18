@@ -34,8 +34,9 @@ interface AddExpenseGroupDialogProps {
 
 const PLACEHOLDER_TEMPLATE = `McDonald's
 paid by Rahul
+date is 14/02/2026
 500 for all on Burgers.
-200 for Amit, Priya paid by Amit on Fries.
+200 for Amit, Priya paid by Amit on Fries at 15/02/2026.
 tax is 5%
 discount is 10rs`;
 
@@ -224,8 +225,8 @@ export function AddExpenseGroupDialog({
                 className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground transition-all duration-200 outline-none placeholder:text-muted-foreground hover:border-white/20 hover:bg-white/[0.07] focus:border-primary/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-primary/20 resize-none font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                Line 1: Group name. Line 2 (optional): paid by &lt;default payer&gt;.
-                Items: amount for friends on itemName (uses default payer if &quot;paid by&quot; omitted)
+                Line 1: Group name. Optional next lines: paid by &lt;default payer&gt;, date is DD/MM/YYYY.
+                Items: amount for friends on itemName (uses default payer if &quot;paid by&quot; omitted). Add &quot;at DD/MM&quot; to date a single item.
               </p>
             </div>
 

@@ -249,8 +249,8 @@ export function EditExpenseGroupDialog({
                 className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground transition-all duration-200 outline-none placeholder:text-muted-foreground hover:border-white/20 hover:bg-white/[0.07] focus:border-primary/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-primary/20 resize-none font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                Line 1: Group name. Line 2 (optional): paid by &lt;default payer&gt;.
-                Items: amount for friends on itemName. Submitting replaces all existing items.
+                Line 1: Group name. Optional next lines: paid by &lt;default payer&gt;, date is DD/MM/YYYY.
+                Items: amount for friends on itemName [at DD/MM]. Submitting replaces all existing items.
               </p>
             </div>
 

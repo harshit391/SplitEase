@@ -1,4 +1,5 @@
 import type { ItemCreate } from "@/types";
+import { parseDateInput } from "@/utils/date";
 
 export interface ParsedTemplate {
   groupName: string;
@@ -30,6 +31,19 @@ const ITEM_NO_PAYER_REGEX =
   /^(\d+(?:\.\d+)?)\s+for\s+(.+?)\s+on\s+(.+?)\.?$/i;
 
 const DEFAULT_PAYER_REGEX = /^paid\s+by\s+(.+)$/i;
+
+const DATE_LINE_REGEX = /^date\s+is\s+(.+?)\.?$/i;
+
+// Trailing "at DD/MM[/YYYY]" on an item line overrides the default date
+const ITEM_DATE_SUFFIX_REGEX =
+  /\s+at\s+(\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?)\s*\.?$/i;
+
+/** Split a trailing "at <date>" off an item line, if present. */
+function extractItemDate(text: string): { text: string; dateRaw?: string } {
+  const match = ITEM_DATE_SUFFIX_REGEX.exec(text);
+  if (!match) return { text };
+  return { text: text.slice(0, match.index), dateRaw: match[1] };
+}
 
 function findFriend(name: string, friends: string[]): string | null {
   const trimmed = name.trim();
@@ -65,6 +79,7 @@ export function parseItemLines(
   const errors: ParseError[] = [];
   const items: ItemCreate[] = [];
   let resolvedDefaultPayer = defaultPayer;
+  let defaultDate: string | undefined;
 
   for (const line of lines) {
     const defaultPayerMatch = DEFAULT_PAYER_REGEX.exec(line.text);
@@ -82,8 +97,30 @@ export function parseItemLines(
       continue;
     }
 
-    const match = ITEM_REGEX.exec(line.text);
-    const matchNoPayer = !match ? ITEM_NO_PAYER_REGEX.exec(line.text) : null;
+    const dateLineMatch = DATE_LINE_REGEX.exec(line.text);
+    if (dateLineMatch) {
+      const parsed = parseDateInput(dateLineMatch[1]);
+      if (!parsed.ok) {
+        errors.push({ line: line.originalIndex, message: parsed.message });
+      } else {
+        defaultDate = parsed.date;
+      }
+      continue;
+    }
+
+    const { text: itemText, dateRaw } = extractItemDate(line.text);
+    let date = defaultDate;
+    if (dateRaw) {
+      const parsed = parseDateInput(dateRaw);
+      if (!parsed.ok) {
+        errors.push({ line: line.originalIndex, message: parsed.message });
+        continue;
+      }
+      date = parsed.date;
+    }
+
+    const match = ITEM_REGEX.exec(itemText);
+    const matchNoPayer = !match ? ITEM_NO_PAYER_REGEX.exec(itemText) : null;
 
     if (!match && !matchNoPayer) {
       errors.push({
@@ -163,6 +200,7 @@ export function parseItemLines(
       amount,
       paidBy: payer,
       splitAmong,
+      ...(date && { date }),
     });
   }
 
@@ -200,26 +238,50 @@ export function parseExpenseTemplate(
     };
   }
 
-  // Check for optional default payer on line 2, or use trip-level default
+  // Optional "paid by <name>" and "date is <date>" header lines after the title
   let defaultPayer: string | undefined;
+  let defaultDate: string | undefined;
   let itemStartIndex = 1;
 
-  const defaultPayerMatch = DEFAULT_PAYER_REGEX.exec(lines[1].text);
-  if (defaultPayerMatch) {
-    const payerName = defaultPayerMatch[1].trim();
-    const resolved = findFriend(payerName, friends);
-    if (!resolved) {
-      return {
-        success: false,
-        errors: [{
-          line: lines[1].originalIndex,
-          message: `Default payer "${payerName}" is not a friend in this trip`,
-        }],
-      };
+  while (itemStartIndex < lines.length) {
+    const headerLine = lines[itemStartIndex];
+
+    const defaultPayerMatch = DEFAULT_PAYER_REGEX.exec(headerLine.text);
+    if (defaultPayerMatch && !defaultPayer) {
+      const payerName = defaultPayerMatch[1].trim();
+      const resolved = findFriend(payerName, friends);
+      if (!resolved) {
+        return {
+          success: false,
+          errors: [{
+            line: headerLine.originalIndex,
+            message: `Default payer "${payerName}" is not a friend in this trip`,
+          }],
+        };
+      }
+      defaultPayer = resolved;
+      itemStartIndex++;
+      continue;
     }
-    defaultPayer = resolved;
-    itemStartIndex = 2;
-  } else if (tripDefaultPayer && friends.includes(tripDefaultPayer)) {
+
+    const dateLineMatch = DATE_LINE_REGEX.exec(headerLine.text);
+    if (dateLineMatch && !defaultDate) {
+      const parsed = parseDateInput(dateLineMatch[1]);
+      if (!parsed.ok) {
+        return {
+          success: false,
+          errors: [{ line: headerLine.originalIndex, message: parsed.message }],
+        };
+      }
+      defaultDate = parsed.date;
+      itemStartIndex++;
+      continue;
+    }
+
+    break;
+  }
+
+  if (!defaultPayer && tripDefaultPayer && friends.includes(tripDefaultPayer)) {
     defaultPayer = tripDefaultPayer;
   }
 
@@ -276,8 +338,19 @@ export function parseExpenseTemplate(
   }
 
   for (const line of itemLines) {
-    const match = ITEM_REGEX.exec(line.text);
-    const matchNoPayer = !match ? ITEM_NO_PAYER_REGEX.exec(line.text) : null;
+    const { text: itemText, dateRaw } = extractItemDate(line.text);
+    let date = defaultDate;
+    if (dateRaw) {
+      const parsed = parseDateInput(dateRaw);
+      if (!parsed.ok) {
+        errors.push({ line: line.originalIndex, message: parsed.message });
+        continue;
+      }
+      date = parsed.date;
+    }
+
+    const match = ITEM_REGEX.exec(itemText);
+    const matchNoPayer = !match ? ITEM_NO_PAYER_REGEX.exec(itemText) : null;
 
     if (!match && !matchNoPayer) {
       errors.push({
@@ -359,6 +432,7 @@ export function parseExpenseTemplate(
       amount,
       paidBy: payer,
       splitAmong,
+      ...(date && { date }),
     });
   }
 

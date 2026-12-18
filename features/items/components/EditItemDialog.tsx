@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save, DollarSign, User, Users, Percent, IndianRupee, Link as LinkIcon } from "lucide-react";
+import { Save, DollarSign, User, Users, Percent, IndianRupee, Link as LinkIcon, CalendarDays } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { editItemSchema, type EditItemFormData } from "../schemas/item.schema";
+import { getTodayISODate } from "@/utils/date";
 import type { Item } from "@/types";
 
 interface EditItemDialogProps {
@@ -64,6 +65,7 @@ export function EditItemDialog({
       discountValue: item.discountValue || 0,
       discountMode: item.discountMode || "percentage",
       link: item.link || "",
+      date: item.date || "",
     },
   });
 
@@ -85,6 +87,7 @@ export function EditItemDialog({
         discountValue: item.discountValue || 0,
         discountMode: item.discountMode || "percentage",
         link: item.link || "",
+        date: item.date || "",
       });
       setTaxMode(item.taxMode || "percentage");
       setDiscountMode(item.discountMode || "percentage");
@@ -248,6 +251,23 @@ export function EditItemDialog({
               <p className="text-xs text-muted-foreground mt-2">
                 ${perPerson} per person ({splitAmong.length} people)
               </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="flex items-center gap-2" htmlFor="item-date">
+              <CalendarDays className="w-4 h-4" />
+              Date
+              <span className="text-muted-foreground font-normal">(optional)</span>
+            </Label>
+            <Input
+              id="item-date"
+              {...register("date")}
+              type="date"
+              max={getTodayISODate()}
+            />
+            {errors.date && (
+              <p className="text-xs text-destructive">{errors.date.message}</p>
             )}
           </div>
 

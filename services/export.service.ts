@@ -323,7 +323,7 @@ export function generateExpenseList(
     group.items.forEach((item) => {
       if (!item.splitAmong.includes(person)) return;
       const share = item.amount / item.splitAmong.length;
-      lines.push(`${item.name}, ${Math.round(share * 100) / 100}, ${date}`);
+      lines.push(`${item.name}, ${Math.round(share * 100) / 100}, ${item.date ?? date}`);
     });
   });
 

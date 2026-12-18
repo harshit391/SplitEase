@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateISODate } from "@/utils/date";
 
 export const createItemSchema = z.object({
   name: z.string().min(1, "Item name is required").max(100, "Name is too long"),
@@ -12,6 +13,14 @@ export const createItemSchema = z.object({
   discountValue: z.number().min(0).optional(),
   discountMode: z.enum(["percentage", "value"]).optional(),
   link: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  date: z
+    .string()
+    .optional()
+    .superRefine((value, ctx) => {
+      if (!value) return;
+      const result = validateISODate(value);
+      if (!result.ok) ctx.addIssue({ code: "custom", message: result.message });
+    }),
 });
 
 export const editItemSchema = createItemSchema;

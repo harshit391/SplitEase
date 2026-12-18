@@ -43,6 +43,7 @@ export interface DbItem {
   discount_value: number;
   discount_mode: "percentage" | "value";
   link: string | null;
+  date: string | null;
   sort_order: number;
   created_at: string;
   updated_at: string;

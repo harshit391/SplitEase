@@ -11,6 +11,8 @@ export interface Item {
   discountValue: number;
   discountMode: "percentage" | "value";
   link?: string;
+  /** Expense date as YYYY-MM-DD */
+  date?: string;
 }
 
 export interface ItemCreate {
@@ -25,6 +27,8 @@ export interface ItemCreate {
   discountValue?: number;
   discountMode?: "percentage" | "value";
   link?: string;
+  /** Expense date as YYYY-MM-DD */
+  date?: string;
 }
 
 export interface ItemUpdate {
@@ -39,4 +43,6 @@ export interface ItemUpdate {
   discountValue?: number;
   discountMode?: "percentage" | "value";
   link?: string;
+  /** Expense date as YYYY-MM-DD */
+  date?: string;
 }

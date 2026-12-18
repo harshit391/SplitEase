@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, DollarSign, User, Users, Percent, IndianRupee, FileText, Zap, Link as LinkIcon } from "lucide-react";
+import { Plus, DollarSign, User, Users, Percent, IndianRupee, FileText, Zap, Link as LinkIcon, CalendarDays } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createItemSchema, type CreateItemFormData } from "../schemas/item.schema";
 import { parseItemLines } from "@/services/template-parser";
+import { getTodayISODate } from "@/utils/date";
 import type { ItemCreate } from "@/types";
 
 interface AddItemDialogProps {
@@ -29,6 +30,7 @@ interface AddItemDialogProps {
 }
 
 const ITEM_PLACEHOLDER = `paid by Rahul
+date is 14/02/2026
 500 for all on Burgers.
 200 for Amit, Priya paid by Amit on Fries.
 150 for Rahul on Drinks.`;
@@ -340,6 +342,23 @@ export function AddItemDialog({
             </div>
 
             <div className="space-y-2">
+              <Label className="flex items-center gap-2" htmlFor="item-date">
+                <CalendarDays className="w-4 h-4" />
+                Date
+                <span className="text-muted-foreground font-normal">(optional)</span>
+              </Label>
+              <Input
+                id="item-date"
+                {...register("date")}
+                type="date"
+                max={getTodayISODate()}
+              />
+              {errors.date && (
+                <p className="text-xs text-destructive">{errors.date.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <LinkIcon className="w-4 h-4" />
                 Link
@@ -502,7 +521,7 @@ export function AddItemDialog({
                 className="w-full min-w-0 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground transition-all duration-200 outline-none placeholder:text-muted-foreground hover:border-white/20 hover:bg-white/[0.07] focus:border-primary/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-primary/20 resize-none font-mono"
               />
               <p className="text-xs text-muted-foreground">
-                Optional: paid by &lt;default payer&gt;. Items: amount for friends on itemName
+                Optional: paid by &lt;default payer&gt;, date is DD/MM/YYYY. Items: amount for friends on itemName [at DD/MM]
               </p>
             </div>
 

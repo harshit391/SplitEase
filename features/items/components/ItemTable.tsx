@@ -18,6 +18,7 @@ import {
   calculateItemTaxDiscount,
 } from "@/services";
 import { useConfirm } from "@/components/confirm-dialog";
+import { formatISODate } from "@/utils/date";
 
 interface ItemTableProps {
   trip: Trip;
@@ -394,6 +395,11 @@ export function ItemTable({
                         </a>
                       )}
                     </span>
+                    {item.date && (
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {formatISODate(item.date)}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-primary/10 border border-primary/20 text-xs text-primary font-medium">

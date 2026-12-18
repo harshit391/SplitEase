@@ -216,6 +216,7 @@ export const localRepository: ITripsRepository & {
       discountValue: data.discountValue ?? 0,
       discountMode: data.discountMode ?? "percentage",
       link: data.link || undefined,
+      date: data.date || undefined,
     };
 
     expenseGroup.items.push(item);
@@ -254,6 +255,7 @@ export const localRepository: ITripsRepository & {
     if (updates.discountMode !== undefined)
       item.discountMode = updates.discountMode;
     if (updates.link !== undefined) item.link = updates.link || undefined;
+    if (updates.date !== undefined) item.date = updates.date || undefined;
 
     delete expenseGroup.templateText;
     markPending(trip);
@@ -372,6 +374,7 @@ export const localRepository: ITripsRepository & {
       discountValue: data.discountValue ?? 0,
       discountMode: data.discountMode ?? "percentage",
       link: data.link || undefined,
+      date: data.date || undefined,
     }));
 
     if (updates.name !== undefined) expenseGroup.name = updates.name;

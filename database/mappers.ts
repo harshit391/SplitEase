@@ -60,6 +60,7 @@ export function itemToDb(
     discount_value: item.discountValue,
     discount_mode: item.discountMode,
     link: item.link || null,
+    date: item.date || null,
     sort_order: sortOrder,
   };
 }
@@ -101,6 +102,7 @@ export function dbToItem(i: DbItem): Item {
     discountValue: Number(i.discount_value),
     discountMode: i.discount_mode as "percentage" | "value",
     link: i.link || undefined,
+    date: i.date || undefined,
   };
 }
 
